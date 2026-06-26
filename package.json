@@ -1,0 +1,20 @@
+{
+  "name": "pr-genius",
+  "version": "1.0.0",
+  "description": "RAG agent that generates Pull Request descriptions from code diffs and tickets.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "demo": "tsx src/index.ts --diff examples/sample.diff --ticket examples/sample-ticket.txt",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.69.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "@types/node": "^22.9.0"
+  }
+}

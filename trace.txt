@@ -1,0 +1,34 @@
+⏳ Generating PR description...
+
+
+──────── EVALUATION TRACE ────────
+{
+  "retrieved": [
+    {
+      "source": "past-prs.md",
+      "heading": "feat(auth): add rate limiting to login endpoint",
+      "score": 0.4439
+    },
+    {
+      "source": "coding-guidelines.md",
+      "heading": "Authentication and security",
+      "score": 0.2974
+    },
+    {
+      "source": "past-prs.md",
+      "heading": "fix(api): return 404 instead of 500 for unknown user IDs",
+      "score": 0.2218
+    },
+    {
+      "source": "pr-style-guide.md",
+      "heading": "Testing section",
+      "score": 0.1175
+    }
+  ],
+  "usedFallback": false,
+  "fallbackReason": "none",
+  "compressedContextChars": 625,
+  "rawContextChars": 1262
+}
+
+Models: generation=claude-opus-4-8, compression=claude-haiku-4-5

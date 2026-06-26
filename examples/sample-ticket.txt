@@ -1,0 +1,11 @@
+JIRA-482: Password reset endpoint has no rate limiting
+
+The /auth/reset-password endpoint can be called without any throttling.
+Security flagged this as a credential-stuffing / abuse risk because an
+attacker can hammer it to enumerate accounts and trigger unlimited reset
+emails.
+
+Acceptance criteria:
+- Limit reset requests per IP.
+- Return a clear error when the limit is hit.
+- Do not log the email address being reset.

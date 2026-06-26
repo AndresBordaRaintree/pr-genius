@@ -1,0 +1,76 @@
+diff --git a/src/auth/resetPassword.ts b/src/auth/resetPassword.ts
+index 3a1f9c2..b7e4d10 100644
+--- a/src/auth/resetPassword.ts
++++ b/src/auth/resetPassword.ts
+@@ -1,12 +1,21 @@
+ import { sendResetEmail } from "../email/sendResetEmail";
+ import { findUserByEmail } from "./users";
++import { RateLimiter } from "./rateLimiter";
++
++// 5 reset requests per 15 minutes, keyed by client IP.
++const limiter = new RateLimiter({ max: 5, windowMs: 15 * 60 * 1000 });
+
+-export async function resetPassword(req, res) {
+-  const { email } = req.body;
+-  const user = await findUserByEmail(email);
+-  if (user) {
+-    await sendResetEmail(user);
++export async function resetPassword(req, res) {
++  const allowed = limiter.check(req.ip);
++  if (!allowed) {
++    res.setHeader("Retry-After", "900");
++    return res.status(429).json({ error: "Too many requests" });
+   }
+-  console.log("Reset requested for", email);
++
++  const { email } = req.body;
++  const user = await findUserByEmail(email);
++  if (user) {
++    await sendResetEmail(user);
++  }
+   return res.status(200).json({ ok: true });
+ }
+diff --git a/src/auth/rateLimiter.ts b/src/auth/rateLimiter.ts
+new file mode 100644
+index 0000000..2c9a4f1
+--- /dev/null
++++ b/src/auth/rateLimiter.ts
+@@ -0,0 +1,24 @@
++interface RateLimiterOptions {
++  max: number;
++  windowMs: number;
++}
++
++/** Simple in-memory sliding-window rate limiter keyed by a string (e.g. IP). */
++export class RateLimiter {
++  private hits = new Map<string, number[]>();
++
++  constructor(private opts: RateLimiterOptions) {}
++
++  check(key: string): boolean {
++    const now = Date.now();
++    const windowStart = now - this.opts.windowMs;
++    const recent = (this.hits.get(key) ?? []).filter((t) => t > windowStart);
++    if (recent.length >= this.opts.max) {
++      this.hits.set(key, recent);
++      return false;
++    }
++    recent.push(now);
++    this.hits.set(key, recent);
++    return true;
++  }
++}
+diff --git a/src/auth/rateLimiter.test.ts b/src/auth/rateLimiter.test.ts
+new file mode 100644
+index 0000000..5d1b8e3
+--- /dev/null
++++ b/src/auth/rateLimiter.test.ts
+@@ -0,0 +1,15 @@
++import { RateLimiter } from "./rateLimiter";
++
++test("allows up to max requests then blocks", () => {
++  const limiter = new RateLimiter({ max: 2, windowMs: 1000 });
++  expect(limiter.check("ip")).toBe(true);
++  expect(limiter.check("ip")).toBe(true);
++  expect(limiter.check("ip")).toBe(false);
++});
